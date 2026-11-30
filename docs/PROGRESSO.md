@@ -716,6 +716,13 @@ passaram; `contatos.spec` e `execucao.spec` falharam só na primeira rodada num 
 `logradouros.spec`/`campanhas.spec`, que rodam depois em ordem alfabética (passam na segunda rodada). Corrigir com um
 projeto de preparação no Playwright.
 
+**Parado a pedido (30/11, 19:45):** containers, API e `ng serve` desligados; volumes mantidos.
+- Back `fix/testes-dependentes-da-hora` (da `main`, d53cbb0): relógio às 10:00 no `RoteirizacaoApiTest`; `verify`
+  completo verde (433 testes, 0 falhas).
+- Front `fix/e2e-preparacao` (em cima de `feature/atendimento-ao-titular`): projeto "preparacao" no Playwright.
+  Rodada num banco limpo interrompida com 50 aprovados; **ver** `assistente.spec` e `operacao-do-dia.spec`, que
+  falharam nessa rodada (ainda não se sabe se pelo banco novo, pela hora ou por defeito).
+
 **Para subir o E2E de novo:** `cd ~/Iapp/aurora-servicos/infra && docker compose -p aurora-servicos-e2e -f compose.yaml
 -f <override com postgres-dados externo = aurora-e2e-pg-2026-11-30> --env-file ~/Iapp/aurora/infra/.env up -d`; API de
 um checkout com as duas branches do back mescladas (`set -a && . ~/Iapp/aurora/infra/.env && set +a && ./mvnw -o -q
