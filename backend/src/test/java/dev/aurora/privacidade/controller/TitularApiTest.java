@@ -177,14 +177,16 @@ class TitularApiTest {
 		// Trilha: protocolo e contagens, matrícula só mascarada.
 		try (var c = BancoDeTeste.comoSuperusuario(); var s = c.createStatement(); var r = s.executeQuery("""
 				SELECT detalhes::text FROM evento_auditoria
-				 WHERE tenant_id = '%s' AND tipo = 'ATENDIMENTO_AO_TITULAR' ORDER BY id""".formatted(t.id()))) {
+				 WHERE tenant_id = '%s' AND tipo = 'ATENDIMENTO_AO_TITULAR'""".formatted(t.id()))) {
 			var eventos = new java.util.ArrayList<String>();
 			while (r.next()) {
 				eventos.add(r.getString(1));
 			}
 			assertThat(eventos).hasSize(4);
 			assertThat(eventos).allSatisfy(e -> assertThat(e).doesNotContain(MATRICULA));
-			assertThat(eventos.getFirst()).contains("LGPD-2026-0042", "\"fotos\": 1", "\"avisosDeChegada\": 1");
+			assertThat(eventos)
+				.anySatisfy(e -> assertThat(e).contains("LGPD-2026-0042", "\"fotos\": 1", "\"avisosDeChegada\": 1"));
+			assertThat(eventos).anySatisfy(e -> assertThat(e).contains("LGPD-2026-0042", "\"foto\": "));
 		}
 	}
 
