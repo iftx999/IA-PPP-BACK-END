@@ -694,7 +694,24 @@ token não leva os papéis de `realm-management` e a Admin API responde 403. Flu
 - **Testes:** back `verify`; app 127 testes e APK; front 106 testes, lint e E2E. **Não testado em aparelho:**
   Keystore, alerta da emergencial e vibração.
 
-### Onde paramos (24/11/2026, revisão de UI/UX do front) — retomar daqui
+
+### Onde paramos (30/11/2026, atendimento ao titular completo) — retomar daqui
+**Estado:** o atendimento ao titular, que entrou incompleto na `main` pelo PR #1, foi fechado (ADR 0041). Back:
+branch `feature/titular-completo` (da `main`): `POST /api/v1/titulares/relatorio` e `/fotos/{id}`, relatório com
+endereço, final do celular, fotos das OS e avisos de chegada, V41 (concede `titular:atender` pelo nome novo do
+perfil), `TitularApiTest`. Front: branch `feature/atendimento-ao-titular` (em cima de `feature/fotos-nas-fases`):
+tela Administração › Atendimento ao titular, impressão sem o menu e cópia em JSON. **Sem push.**
+
+**Ordem de merge:** back `fotos-nas-fases` (V40) antes de `titular-completo` (V41); front `catalogo-de-servicos` →
+`fotos-nas-fases` → `atendimento-ao-titular`.
+
+**Suíte do back (30/11):** 434 testes, só `RoteirizacaoApiTest.doCalculoAPublicacao` falha, e só quando roda depois
+das 16:30 (a reotimização de "hoje" não acha mais jornada da equipe 07:30–16:30). Já existia antes; corrigir com
+relógio fixo no teste.
+
+**Não rodado:** E2E da tela nova (ambiente E2E a recriar; cópia do banco na V39 sem V29/V30).
+
+### Onde paramos (24/11/2026, revisão de UI/UX do front) — superado pelo de 30/11
 **Estado:** revisão de usabilidade feita, com commit (branch `feature/catalogo-de-servicos` do front e do back): letra
 mínima de 12 px, menu com ícones e grupos que recolhem, busca geral (Ctrl+K), "Mais filtros", OS em aberto por padrão,
 diálogos que perguntam antes de descartar, "Tentar de novo", telas em 390 px; página inicial de quem programa
