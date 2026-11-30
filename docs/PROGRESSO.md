@@ -709,7 +709,17 @@ tela Administração › Atendimento ao titular, impressão sem o menu e cópia 
 das 16:30 (a reotimização de "hoje" não acha mais jornada da equipe 07:30–16:30). Já existia antes; corrigir com
 relógio fixo no teste.
 
-**Não rodado:** E2E da tela nova (ambiente E2E a recriar; cópia do banco na V39 sem V29/V30).
+**E2E (30/11):** ambiente recriado. Banco = cópia nova do volume de desenvolvimento (`aurora-e2e-pg-2026-11-30`,
+estava na V28) migrada em ordem até a V41 pelo back de integração (`fotos-nas-fases` + `titular-completo`); a cópia
+antiga (`aurora-servicos-e2e_postgres-dados`, V39 sem V29/V30) ficou guardada, pode ser apagada. Suíte completa: 67
+passaram; `contatos.spec` e `execucao.spec` falharam só na primeira rodada num banco novo porque dependem de
+`logradouros.spec`/`campanhas.spec`, que rodam depois em ordem alfabética (passam na segunda rodada). Corrigir com um
+projeto de preparação no Playwright.
+
+**Para subir o E2E de novo:** `cd ~/Iapp/aurora-servicos/infra && docker compose -p aurora-servicos-e2e -f compose.yaml
+-f <override com postgres-dados externo = aurora-e2e-pg-2026-11-30> --env-file ~/Iapp/aurora/infra/.env up -d`; API de
+um checkout com as duas branches do back mescladas (`set -a && . ~/Iapp/aurora/infra/.env && set +a && ./mvnw -o -q
+spring-boot:run`); front `cd ~/Iapp/aurora-frontend-servicos && npx ng serve`.
 
 ### Onde paramos (24/11/2026, revisão de UI/UX do front) — superado pelo de 30/11
 **Estado:** revisão de usabilidade feita, com commit (branch `feature/catalogo-de-servicos` do front e do back): letra
