@@ -113,14 +113,14 @@ class TitularController {
 	 * Confirmação e acesso (art. 18, I e II): tudo o que a Aurora guarda da matrícula.
 	 */
 	@PostMapping("/relatorio")
-	RelatorioDoTitularResponse relatorio(@Valid @RequestBody PedidoDoTitularRequest pedido) {
+	RelatorioDoTitularResponse relatorioDoTitular(@Valid @RequestBody PedidoDoTitularRequest pedido) {
 		return RelatorioDoTitularResponse
 			.de(atendimento.relatorio(pedido.matricula().strip(), pedido.protocolo().strip()));
 	}
 
 	/** Uma foto listada no relatório; só se for de OS da mesma matrícula. */
 	@PostMapping("/fotos/{foto}")
-	ResponseEntity<byte[]> foto(@PathVariable UUID foto, @Valid @RequestBody PedidoDoTitularRequest pedido) {
+	ResponseEntity<byte[]> fotoDoTitular(@PathVariable UUID foto, @Valid @RequestBody PedidoDoTitularRequest pedido) {
 		var conteudo = atendimento.foto(pedido.matricula().strip(), pedido.protocolo().strip(), foto);
 		return ResponseEntity.ok()
 			.contentType(MediaType.parseMediaType(conteudo.tipoMidia()))
