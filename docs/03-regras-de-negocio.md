@@ -115,6 +115,9 @@ Cada meta tem **percentual de meta** e **limite de alerta** (alerta ≤ meta).
 - Exceção aprovada em 17/11/2026 (doc 10, 10.11; entra no M2): logradouros e trechos da concessionária e o número do
   imóvel, para programar e levar a equipe à porta; acesso restrito (`os:programar`, `os:executar` só nas OS da equipe,
   `logradouro:gerenciar`) e auditado; nunca o nome do morador.
+- Exceção pedida em 14/12/2026 (ADR 0054; aprovação do DPO pendente, RIPD seção 3): o **nome do titular** dos imóveis
+  com débito importado, cifrado no banco e mostrado só no comprovante de débito do app (com `dados_pessoais:ler`) e
+  no relatório do titular; sai na próxima importação em que o imóvel não tiver débito.
 - Rede de esgoto: trecho **confirmado** (linha contínua) ou **presumido, a conferir** (tracejada).
 
 ## RN-10 · Extração de contrato pela IA

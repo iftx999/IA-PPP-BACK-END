@@ -42,6 +42,7 @@ gera um novo ADR que o substitui.
 | [0035](0035-simulador-de-penalidades.md) | Simulador de penalidades: regra calculável na penalidade aprovada e projeção mês a mês | Aceito |
 | [0036](0036-campanhas-e-ordens-de-servico.md) | Campanhas de ligação e ordens de serviço, conferidas pela carga mensal | Aceito |
 | [0038](0038-situacao-mensal-particionada.md) | Situação mensal dos imóveis particionada por ano | Aceito |
+| [0041](0041-atendimento-ao-titular.md) | Atendimento ao titular (LGPD, art. 18, I e II): relatório da matrícula e entrega das fotos | Aceito |
 | [0042](0042-catalogo-de-servicos.md) | Catálogo de serviços de campo: serviços versionados com parâmetros de encerramento | Aceito |
 | [0043](0043-logradouros-e-trechos.md) | Logradouros e trechos da concessionária e o endereço dos imóveis | Aceito |
 | [0044](0044-os-generica-e-programacao.md) | OS genérica do catálogo e programação por imóvel, trecho e logradouro | Aceito |
@@ -53,3 +54,5 @@ gera um novo ADR que o substitui.
 | [0050](0050-confirmacao-da-rota-avisos-e-modo-noturno.md) | Confirmação da nova rota pelo agente, avisos da operação e modo noturno do app | Aceito |
 | [0051](0051-fotos-cifradas-alerta-de-emergencial-e-modo-luva.md) | Fotos cifradas no celular, alerta de OS emergencial e modo luva | Aceito |
 | [0052](0052-aviso-de-chegada-ao-morador.md) | "Estou chegando": aviso de chegada ao morador por SMS, com o celular cifrado | Aceito |
+| [0053](0053-fotos-nas-fases-da-os.md) | Foto e observação nas fases da OS (iniciar, paralisar, retomar, devolver), configuráveis por serviço | Aceito |
+| [0054](0054-debitos-dos-imoveis-cortados-no-campo.md) | Débitos dos imóveis cortados: chave Pix recebedora, importação conferida e impressão térmica pelo app | Aceito |

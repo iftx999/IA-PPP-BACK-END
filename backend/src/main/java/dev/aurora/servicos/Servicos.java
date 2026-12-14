@@ -34,6 +34,12 @@ public interface Servicos {
 	Map<UUID, List<ParametroDaOrdem>> parametros(Collection<UUID> versoes);
 
 	/**
+	 * ADR 0053: o que o app exige em cada fase da OS (foto, observação), por versão
+	 * pedida.
+	 */
+	Map<UUID, ExigenciasNasFases> exigenciasNasFases(Collection<UUID> versoes);
+
+	/**
 	 * RN-21: o {@code dias}-ésimo dia útil depois de {@code inicio}, sem sábados,
 	 * domingos, feriados nacionais e os cadastrados para a unidade ou para as de cima.
 	 */

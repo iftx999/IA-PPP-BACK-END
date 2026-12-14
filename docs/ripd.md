@@ -140,3 +140,43 @@ Consentimento **não** é a base recomendada: na relação de trabalho ele não 
 | 2 | Contratar o provedor de SMS (contrato de suboperação) e configurar o adaptador | Controlador / Desenvolvimento | Idem |
 | 3 | Canal para o morador pedir para não receber (opt-out) e atualização do arquivo | Controlador | Idem |
 
+
+---
+
+## 3. Nome do titular e débitos dos imóveis cortados (ADR 0054)
+
+### 3.1 Descrição do tratamento
+- **Dados:** por imóvel cortado com débito, o **nome do titular** e as faturas em aberto (referência, vencimento,
+  valor, código de barras e, se houver, o Pix copia-e-cola), recebidos da concessionária em arquivo. Nada de CPF,
+  telefone ou histórico de pagamento.
+- **Uso:** o agente de campo imprime, numa impressora térmica, o comprovante do débito quando o titular quer pagar na
+  visita (nome, matrícula, endereço, faturas, total, QR Code Pix e código de barras). O comprovante diz que não vale
+  como quitação.
+- **Quem recebe o pagamento:** a concessionária, pela chave Pix cadastrada na Aurora ou pelo PSP dela. A Aurora não
+  recebe nem confirma pagamentos.
+
+### 3.2 Finalidade e base legal (a confirmar pelo controlador)
+- Finalidade: permitir ao titular quitar o débito que levou ao corte e pedir a religação, sem ir ao atendimento.
+- Bases possíveis: execução de contrato (art. 7º, V) e exercício regular de direito na cobrança (art. 7º, VI).
+
+### 3.3 Minimização e segurança
+- O nome fica **cifrado** no banco (AES-256-GCM, chave `AURORA_CHAVE_CONTATOS`, fora do banco) e é decifrado só ao
+  montar o pacote do dia do app e no relatório do titular. Nunca vai para as telas da web, os logs nem a trilha.
+- No app, só vai para quem tem `dados_pessoais:ler` na unidade do imóvel e só nas OS do dia da equipe; fica no
+  armazenamento cifrado do celular (SQLCipher) e é apagado com o pacote e na revogação do aparelho.
+- O Pix do arquivo é conferido contra a chave recebedora cadastrada (ou o domínio do PSP), para que um arquivo
+  adulterado não leve o pagamento para outra conta. Cada troca da chave vai para a trilha.
+- Importação só com `debito:importar`; cada importação e cada impressão ficam na trilha (sem o nome).
+
+### 3.4 Retenção
+- Cada importação **substitui** a posição: o imóvel que não vier no arquivo seguinte (pago ou negociado) perde o débito
+  e o nome na hora.
+- O registro de impressão (OS, agente, hora, total e quantidade de faturas) segue a guarda das OS.
+
+### 3.5 Ações pendentes
+
+| # | Ação | Responsável | Quando |
+|---|---|---|---|
+| 1 | Aprovar a exceção à RN-09 (nome do titular) e a base legal | Controlador (DPO) | Antes de importar débitos em produção |
+| 2 | Definir o formato final do arquivo de débitos e a frequência da importação | Controlador | Idem |
+| 3 | Conferir a leitura do QR Code e do código de barras impressos (Zebra ZQ520/ZQ521 e Bixolon) pelos apps dos bancos | Desenvolvimento / operação | Antes da produção |
