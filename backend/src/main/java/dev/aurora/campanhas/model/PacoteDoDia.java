@@ -38,9 +38,11 @@ public record PacoteDoDia(long versao, boolean diferenca, UUID equipeId, String 
 	 * @param avisadoEm quando o morador foi avisado, se já foi
 	 * @param fasesComFoto fases em que o app exige foto (ADR 0053)
 	 * @param fasesComObservacao fases em que o app exige observação (ADR 0053)
+	 * @param debito débito do imóvel cortado para impressão (ADR 0054), se houver
 	 */
 	public record OrdemDoPacote(OrdemServico ordem, UUID servicoVersaoId, int ultimaSequencia, boolean avisoDeChegada,
-			@Nullable Instant avisadoEm, List<FaseDaOrdem> fasesComFoto, List<FaseDaOrdem> fasesComObservacao) {
+			@Nullable Instant avisadoEm, List<FaseDaOrdem> fasesComFoto, List<FaseDaOrdem> fasesComObservacao,
+			@Nullable DebitoDoImovel debito) {
 
 		public OrdemDoPacote {
 			fasesComFoto = List.copyOf(fasesComFoto);

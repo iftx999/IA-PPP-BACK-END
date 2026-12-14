@@ -34,10 +34,11 @@ class ProvisionamentoService implements ProvisionamentoDeCliente {
 	static final List<PerfilDoSistema> PERFIS = List.of(
 			new PerfilDoSistema(ADMINISTRADOR, "Usuários, perfis, unidades e integrações",
 					List.of("assistente:usar", "campanha:gerenciar", "contrato:gerenciar", "contrato:ler",
-							"dados_pessoais:ler", "dispositivo:gerenciar", "indicador:gerenciar", "indicador:ler",
-							"integracao:gerenciar", "logradouro:gerenciar", "mapa:marcar", "os:executar",
-							"os:programar", "relatorio:exportar", "servico:gerenciar", "titular:atender",
-							"unidade:gerenciar", "unidade:ler", "usuario:gerenciar")),
+							"dados_pessoais:ler", "debito:importar", "dispositivo:gerenciar", "indicador:gerenciar",
+							"indicador:ler", "integracao:gerenciar", "logradouro:gerenciar", "mapa:marcar",
+							"os:executar", "os:programar", "recebedor:gerenciar", "relatorio:exportar",
+							"servico:gerenciar", "titular:atender", "unidade:gerenciar", "unidade:ler",
+							"usuario:gerenciar")),
 			new PerfilDoSistema("Auditor", "Leitura da trilha de auditoria", List.of("auditoria:ler", "unidade:ler")),
 			new PerfilDoSistema("Diretor", "Leitura de todos os indicadores no escopo",
 					List.of("assistente:usar", "contrato:ler", "indicador:ler", "relatorio:exportar", "unidade:ler")),
@@ -49,8 +50,8 @@ class ProvisionamentoService implements ProvisionamentoDeCliente {
 					List.of("dados_pessoais:ler", "os:executar", "unidade:ler")),
 			// ADR 0042–0045: catálogo de serviços, logradouros e programação.
 			new PerfilDoSistema("Gestor de serviços", "Catálogo de serviços de campo e programação das equipes",
-					List.of("dispositivo:gerenciar", "logradouro:gerenciar", "os:programar", "servico:gerenciar",
-							"unidade:ler")));
+					List.of("debito:importar", "dispositivo:gerenciar", "logradouro:gerenciar", "os:programar",
+							"servico:gerenciar", "unidade:ler")));
 
 	private final PerfilRepository perfis;
 

@@ -1,6 +1,8 @@
 package dev.aurora.privacidade.controller;
 
+import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
@@ -63,15 +65,25 @@ class TitularController {
 			Instant ocorridoEm) {
 	}
 
+	record TitularFaturaResponse(YearMonth referencia, LocalDate vencimento, BigDecimal valor) {
+	}
+
+	/** Débito do imóvel cortado (ADR 0054), com o nome do titular como veio. */
+	record TitularDebitoResponse(String nomeTitular, BigDecimal total, Instant posicaoEm,
+			List<TitularFaturaResponse> faturas, int impressoes) {
+	}
+
 	record RelatorioDoTitularResponse(String matricula, String protocolo, Instant emitidoEm, boolean encontrado,
 			List<TitularSituacaoResponse> situacoes, @Nullable TitularLocalizacaoResponse localizacao,
 			@Nullable TitularEnderecoResponse endereco, @Nullable TitularContatoResponse contato,
-			List<TitularOrdemResponse> ordens, List<TitularAvisoResponse> avisosDeChegada) {
+			List<TitularOrdemResponse> ordens, List<TitularAvisoResponse> avisosDeChegada,
+			@Nullable TitularDebitoResponse debito) {
 
 		static RelatorioDoTitularResponse de(RelatorioDoTitular r) {
 			var l = r.localizacao();
 			var e = r.endereco();
 			var c = r.contato();
+			var d = r.debito();
 			return new RelatorioDoTitularResponse(r.matricula(), r.protocolo(), r.emitidoEm(), r.encontrado(),
 					r.situacoes()
 						.stream()
@@ -99,7 +111,14 @@ class TitularController {
 						.stream()
 						.map(a -> new TitularAvisoResponse(a.numeroDaOrdem(), a.situacao(), a.finalTelefone(),
 								a.minutos(), a.ocorridoEm()))
-						.toList());
+						.toList(),
+					d == null ? null
+							: new TitularDebitoResponse(d.nomeTitular(), d.total(), d.posicaoEm(),
+									d.faturas()
+										.stream()
+										.map(f -> new TitularFaturaResponse(f.referencia(), f.vencimento(), f.valor()))
+										.toList(),
+									d.impressoes()));
 		}
 	}
 

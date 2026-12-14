@@ -55,3 +55,4 @@ gera um novo ADR que o substitui.
 | [0051](0051-fotos-cifradas-alerta-de-emergencial-e-modo-luva.md) | Fotos cifradas no celular, alerta de OS emergencial e modo luva | Aceito |
 | [0052](0052-aviso-de-chegada-ao-morador.md) | "Estou chegando": aviso de chegada ao morador por SMS, com o celular cifrado | Aceito |
 | [0053](0053-fotos-nas-fases-da-os.md) | Foto e observação nas fases da OS (iniciar, paralisar, retomar, devolver), configuráveis por serviço | Aceito |
+| [0054](0054-debitos-dos-imoveis-cortados-no-campo.md) | Débitos dos imóveis cortados: chave Pix recebedora, importação conferida e impressão térmica pelo app | Aceito |

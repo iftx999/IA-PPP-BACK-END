@@ -2,6 +2,8 @@ package dev.aurora.campanhas.controller;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -11,9 +13,11 @@ import dev.aurora.campanhas.model.AvisoDeChegada;
 import dev.aurora.campanhas.model.AmostraDePosicao;
 import dev.aurora.campanhas.model.Anexo;
 import dev.aurora.campanhas.model.DadosDispositivo;
+import dev.aurora.campanhas.model.DebitoDoImovel;
 import dev.aurora.campanhas.model.Dispositivo;
 import dev.aurora.campanhas.model.EquipeDoDia;
 import dev.aurora.campanhas.model.EventoDeCampo;
+import dev.aurora.campanhas.model.ImpressaoDeDebito;
 import dev.aurora.campanhas.model.Jornada;
 import dev.aurora.campanhas.model.PacoteDoDia;
 import dev.aurora.campanhas.model.Posicao;
@@ -21,6 +25,7 @@ import dev.aurora.campanhas.model.RespostaDoEvento;
 import dev.aurora.campanhas.model.ResultadoOrdem;
 import dev.aurora.campanhas.service.AnexoService;
 import dev.aurora.campanhas.service.AvisoDeChegadaService;
+import dev.aurora.campanhas.service.DebitoService;
 import dev.aurora.campanhas.service.DispositivoService;
 import dev.aurora.campanhas.service.ExecucaoService;
 import dev.aurora.campanhas.service.JornadaService;
@@ -31,6 +36,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import org.jspecify.annotations.Nullable;
 import tools.jackson.databind.JsonNode;
@@ -68,9 +74,12 @@ class CampoController {
 
 	private final AvisoDeChegadaService avisos;
 
+	private final DebitoService debitos;
+
 	CampoController(DispositivoService dispositivos, JornadaService jornadas, ExecucaoService execucao,
-			AnexoService anexos, AvisoDeChegadaService avisos) {
+			AnexoService anexos, AvisoDeChegadaService avisos, DebitoService debitos) {
 		this.avisos = avisos;
+		this.debitos = debitos;
 		this.dispositivos = dispositivos;
 		this.jornadas = jornadas;
 		this.execucao = execucao;
@@ -138,7 +147,51 @@ class CampoController {
 	 */
 	record OrdemDoPacoteResponse(OrdemServicoResponse ordem, UUID servicoVersaoId, int ultimaSequencia,
 			boolean avisoDeChegada, @Nullable Instant avisadoEm, List<FaseDaOrdem> fasesComFoto,
-			List<FaseDaOrdem> fasesComObservacao) {
+			List<FaseDaOrdem> fasesComObservacao, @Nullable DebitoResponse debito) {
+	}
+
+	/**
+	 * Débito do imóvel para o comprovante (ADR 0054).
+	 *
+	 * @param posicaoEm data da posição importada (o app avisa quando está velha)
+	 * @param recebedor nome do recebedor do Pix
+	 * @param impressoEm última impressão nesta OS
+	 */
+	record DebitoResponse(String matricula, String nomeTitular, BigDecimal total, Instant posicaoEm,
+			@Nullable String recebedor, List<FaturaResponse> faturas, @Nullable Instant impressoEm) {
+
+		static @Nullable DebitoResponse de(@Nullable DebitoDoImovel d) {
+			return d == null ? null : new DebitoResponse(d.matricula(), d.nomeTitular(), d.total(), d.posicaoEm(),
+					d.recebedor(), d.faturas().stream().map(FaturaResponse::de).toList(), d.impressoEm());
+		}
+
+	}
+
+	/**
+	 * @param codigoBarras os 44 dígitos (para o código de barras impresso)
+	 * @param pix copia-e-cola para o QR Code; nulo sem chave recebedora
+	 */
+	record FaturaResponse(YearMonth referencia, LocalDate vencimento, BigDecimal valor, String codigoBarras,
+			String linhaDigitavel, @Nullable String pix) {
+
+		static FaturaResponse de(DebitoDoImovel.Fatura f) {
+			return new FaturaResponse(f.referencia(), f.vencimento(), f.valor(), f.codigoBarras(), f.linhaDigitavel(),
+					f.pix());
+		}
+
+	}
+
+	/** Débito impresso no campo (ADR 0054); vem pela fila do app. */
+	record ImpressaoDeDebitoRequest(@NotNull UUID id, @NotNull @Positive BigDecimal total,
+			@Min(1) @Max(120) int faturas, @NotNull Instant ocorridoEm) {
+	}
+
+	record ImpressaoDeDebitoResponse(UUID id, UUID osId, BigDecimal total, int faturas, Instant ocorridoEm) {
+
+		static ImpressaoDeDebitoResponse de(ImpressaoDeDebito i) {
+			return new ImpressaoDeDebitoResponse(i.id(), i.osId(), i.total(), i.faturas(), i.ocorridoEm());
+		}
+
 	}
 
 	/** "Estou chegando" (ADR 0052). */
@@ -179,7 +232,7 @@ class CampoController {
 						.stream()
 						.map(o -> new OrdemDoPacoteResponse(OrdemServicoResponse.de(o.ordem()), o.servicoVersaoId(),
 								o.ultimaSequencia(), o.avisoDeChegada(), o.avisadoEm(), o.fasesComFoto(),
-								o.fasesComObservacao()))
+								o.fasesComObservacao(), DebitoResponse.de(o.debito())))
 						.toList(),
 					parametros, p.motivos().stream().map(MotivoDaOrdemResponse::de).toList(), p.raioInicioM(),
 					p.geradoEm());
@@ -354,6 +407,18 @@ class CampoController {
 			@Valid @RequestBody AvisoDeChegadaRequest pedido) {
 		return AvisoDeChegadaResponse
 			.de(avisos.avisar(dispositivo, pedido.id(), os, pedido.minutos(), pedido.ocorridoEm()));
+	}
+
+	/**
+	 * O agente imprimiu o débito do imóvel (ADR 0054). Repetir o mesmo id devolve o mesmo
+	 * registro; aceito com o celular bloqueado e depois da jornada (fila).
+	 */
+	@PostMapping("/ordens/{os}/impressoes-de-debito")
+	ImpressaoDeDebitoResponse registrarImpressao(
+			@RequestHeader(name = DISPOSITIVO, required = false) @Nullable UUID dispositivo, @PathVariable UUID os,
+			@Valid @RequestBody ImpressaoDeDebitoRequest pedido) {
+		return ImpressaoDeDebitoResponse.de(debitos.registrarImpressao(dispositivo, pedido.id(), os, pedido.total(),
+				pedido.faturas(), pedido.ocorridoEm()));
 	}
 
 }

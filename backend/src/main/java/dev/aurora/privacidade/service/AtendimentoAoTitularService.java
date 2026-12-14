@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 
 import dev.aurora.auditoria.Auditoria;
 import dev.aurora.auditoria.TipoEvento;
+import dev.aurora.campanhas.DebitosDosImoveis;
 import dev.aurora.comum.Matricula;
 import dev.aurora.comum.RecursoNaoEncontradoException;
 import dev.aurora.privacidade.model.RelatorioDoTitular;
@@ -32,15 +33,19 @@ public class AtendimentoAoTitularService {
 
 	private final Clock relogio;
 
+	private final DebitosDosImoveis debitos;
+
 	@Autowired
-	AtendimentoAoTitularService(TitularRepository titulares, Auditoria auditoria) {
-		this(titulares, auditoria, Clock.systemUTC());
+	AtendimentoAoTitularService(TitularRepository titulares, Auditoria auditoria, DebitosDosImoveis debitos) {
+		this(titulares, auditoria, Clock.systemUTC(), debitos);
 	}
 
-	AtendimentoAoTitularService(TitularRepository titulares, Auditoria auditoria, Clock relogio) {
+	AtendimentoAoTitularService(TitularRepository titulares, Auditoria auditoria, Clock relogio,
+			DebitosDosImoveis debitos) {
 		this.titulares = titulares;
 		this.auditoria = auditoria;
 		this.relogio = relogio;
+		this.debitos = debitos;
 	}
 
 	@Transactional
@@ -54,7 +59,15 @@ public class AtendimentoAoTitularService {
 			.toList();
 		var relatorio = new RelatorioDoTitular(matricula, protocolo, relogio.instant(), titulares.situacoes(matricula),
 				titulares.localizacao(matricula).orElse(null), titulares.endereco(matricula).orElse(null),
-				titulares.contato(matricula).orElse(null), ordens, titulares.avisosDeChegada(matricula));
+				titulares.contato(matricula).orElse(null), ordens, titulares.avisosDeChegada(matricula),
+				debitos.daMatricula(matricula)
+					.map(d -> new RelatorioDoTitular.Debito(d.nomeTitular(), d.total(), d.posicaoEm(),
+							d.faturas()
+								.stream()
+								.map(f -> new RelatorioDoTitular.Fatura(f.referencia(), f.vencimento(), f.valor()))
+								.toList(),
+							d.impressoes()))
+					.orElse(null));
 		var detalhes = new LinkedHashMap<String, @Nullable Object>();
 		detalhes.put("protocolo", protocolo);
 		detalhes.put("matricula", Matricula.mascarar(matricula));
@@ -65,6 +78,7 @@ public class AtendimentoAoTitularService {
 		detalhes.put("ordensDeServico", relatorio.ordens().size());
 		detalhes.put("fotos", relatorio.fotos());
 		detalhes.put("avisosDeChegada", relatorio.avisosDeChegada().size());
+		detalhes.put("debito", relatorio.debito() != null);
 		auditoria.registrar(TipoEvento.ATENDIMENTO_AO_TITULAR, "titular", detalhes);
 		return relatorio;
 	}

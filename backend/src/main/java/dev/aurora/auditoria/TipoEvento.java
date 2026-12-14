@@ -134,6 +134,12 @@ public enum TipoEvento {
 	/** ADR 0052: telefones dos imóveis importados e aviso de chegada ao morador. */
 	CONTATOS_DE_IMOVEIS_IMPORTADOS, AVISO_DE_CHEGADA,
 
+	/**
+	 * ADR 0054: chave Pix recebedora, débitos importados e impressos no campo (sem o nome
+	 * do titular).
+	 */
+	RECEBEDOR_PIX_ALTERADO, DEBITOS_IMPORTADOS, DEBITO_IMPRESSO,
+
 	/** ADR 0021: páginas digitalizadas lidas por OCR (nome herdado). */
 	TEXTO_RECONHECIDO_POR_OCR,
 

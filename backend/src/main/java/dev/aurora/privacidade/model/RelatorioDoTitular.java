@@ -1,6 +1,8 @@
 package dev.aurora.privacidade.model;
 
+import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.UUID;
@@ -8,17 +10,18 @@ import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Tudo o que a Aurora guarda de uma matrícula no escopo de quem consulta (ADR 0041). Sem
- * nome: a Aurora não o recebe (RN-09). O celular do morador aparece só pelos 4 últimos
- * dígitos: o número inteiro fica cifrado e só sai para o provedor de SMS (ADR 0052).
+ * Tudo o que a Aurora guarda de uma matrícula no escopo de quem consulta (ADR 0041). O
+ * nome só existe quando o imóvel tem débito importado (ADR 0054; exceção à RN-09) e
+ * aparece aqui, decifrado. O celular do morador aparece só pelos 4 últimos dígitos: o
+ * número inteiro fica cifrado e só sai para o provedor de SMS (ADR 0052).
  */
 public record RelatorioDoTitular(String matricula, String protocolo, Instant emitidoEm, List<SituacaoMensal> situacoes,
 		@Nullable Localizacao localizacao, @Nullable Endereco endereco, @Nullable Contato contato,
-		List<OrdemDeServico> ordens, List<AvisoDeChegada> avisosDeChegada) {
+		List<OrdemDeServico> ordens, List<AvisoDeChegada> avisosDeChegada, @Nullable Debito debito) {
 
 	public boolean encontrado() {
 		return !situacoes.isEmpty() || localizacao != null || endereco != null || contato != null || !ordens.isEmpty()
-				|| !avisosDeChegada.isEmpty();
+				|| !avisosDeChegada.isEmpty() || debito != null;
 	}
 
 	public int fotos() {
@@ -63,6 +66,22 @@ public record RelatorioDoTitular(String matricula, String protocolo, Instant emi
 	/** SMS "Estou chegando" mandado (ou registrado) para o celular do morador. */
 	public record AvisoDeChegada(long numeroDaOrdem, String situacao, String finalTelefone, int minutos,
 			Instant ocorridoEm) {
+	}
+
+	/**
+	 * Débito do imóvel cortado (ADR 0054), como veio da concessionária, e quantas vezes
+	 * foi impresso no campo.
+	 */
+	public record Debito(String nomeTitular, BigDecimal total, Instant posicaoEm, List<Fatura> faturas,
+			int impressoes) {
+
+		public Debito {
+			faturas = List.copyOf(faturas);
+		}
+
+	}
+
+	public record Fatura(YearMonth referencia, LocalDate vencimento, BigDecimal valor) {
 	}
 
 	/** Conteúdo de uma foto, para entregar ao titular. */

@@ -71,9 +71,12 @@ public class JornadaService implements JornadasDoCampo {
 
 	private final ContatoRepository contatos;
 
+	private final DebitoService debitos;
+
 	JornadaService(JornadaRepository jornadas, EquipeRepository equipes, OrdemServicoRepository ordens,
 			ExecucaoRepository execucao, DispositivoService dispositivos, DadosPessoaisDasOrdens dadosPessoais,
-			Servicos servicos, Clock relogio, ApplicationEventPublisher eventos, ContatoRepository contatos) {
+			Servicos servicos, Clock relogio, ApplicationEventPublisher eventos, ContatoRepository contatos,
+			DebitoService debitos) {
 		this.jornadas = jornadas;
 		this.equipes = equipes;
 		this.ordens = ordens;
@@ -84,6 +87,7 @@ public class JornadaService implements JornadasDoCampo {
 		this.relogio = relogio;
 		this.eventos = eventos;
 		this.contatos = contatos;
+		this.debitos = debitos;
 	}
 
 	/**
@@ -192,9 +196,13 @@ public class JornadaService implements JornadasDoCampo {
 		var agora = agora();
 		var hoje = LocalDate.ofInstant(agora, relogio.getZone());
 		var noPacote = ordens.doPacote(equipe, hoje);
-		var versao = noPacote.stream().mapToLong(o -> o.atualizadaEm().toEpochMilli()).max().orElse(0);
+		// Uma importação de débitos (ADR 0054) também muda o pacote: manda todas as OS de
+		// novo.
+		var importacao = debitos.ultimaImportacao();
+		var versao = Math.max(importacao,
+				noPacote.stream().mapToLong(o -> o.atualizadaEm().toEpochMilli()).max().orElse(0));
 		var alteradas = noPacote.stream()
-			.filter(o -> desde == null || o.atualizadaEm().toEpochMilli() > desde)
+			.filter(o -> desde == null || importacao > desde || o.atualizadaEm().toEpochMilli() > desde)
 			.toList();
 		var versaoDaOrdem = new HashMap<UUID, UUID>();
 		var sequencias = new HashMap<UUID, Integer>();
@@ -211,13 +219,15 @@ public class JornadaService implements JornadasDoCampo {
 		var nome = equipes.buscar(equipe).orElseThrow(RecursoNaoEncontradoException::new).nome();
 		var avisos = contatos.situacoes(versaoDaOrdem.keySet());
 		var semContato = new ContatoRepository.SituacaoDoAviso(false, null);
+		var debitosDasOrdens = debitos.paraOPacote(detalhes);
 		return new PacoteDoDia(versao, desde != null, equipe, nome, jornada,
 				noPacote.stream().map(OrdemServicoRepository.NoPacote::id).sorted().toList(),
 				detalhes.stream().map(o -> {
 					var aviso = avisos.getOrDefault(o.id(), semContato);
 					var exige = exigencias.getOrDefault(versaoDaOrdem.get(o.id()), ExigenciasNasFases.TODAS);
 					return new PacoteDoDia.OrdemDoPacote(o, versaoDaOrdem.get(o.id()), sequencias.get(o.id()),
-							aviso.temContato(), aviso.avisadoEm(), exige.foto(), exige.observacao());
+							aviso.temContato(), aviso.avisadoEm(), exige.foto(), exige.observacao(),
+							debitosDasOrdens.get(o.id()));
 				}).toList(), parametros, motivos, execucao.raioDoInicio(), agora);
 	}
 
