@@ -694,7 +694,41 @@ token não leva os papéis de `realm-management` e a Admin API responde 403. Flu
 - **Testes:** back `verify`; app 127 testes e APK; front 106 testes, lint e E2E. **Não testado em aparelho:**
   Keystore, alerta da emergencial e vibração.
 
-### Onde paramos (24/11/2026, revisão de UI/UX do front) — retomar daqui
+
+### Onde paramos (30/11/2026, atendimento ao titular completo) — retomar daqui
+**Estado:** o atendimento ao titular, que entrou incompleto na `main` pelo PR #1, foi fechado (ADR 0041). Back:
+branch `feature/titular-completo` (da `main`): `POST /api/v1/titulares/relatorio` e `/fotos/{id}`, relatório com
+endereço, final do celular, fotos das OS e avisos de chegada, V41 (concede `titular:atender` pelo nome novo do
+perfil), `TitularApiTest`. Front: branch `feature/atendimento-ao-titular` (em cima de `feature/fotos-nas-fases`):
+tela Administração › Atendimento ao titular, impressão sem o menu e cópia em JSON. **Sem push.**
+
+**Ordem de merge:** back `fotos-nas-fases` (V40) antes de `titular-completo` (V41); front `catalogo-de-servicos` →
+`fotos-nas-fases` → `atendimento-ao-titular`.
+
+**Suíte do back (30/11):** 434 testes, só `RoteirizacaoApiTest.doCalculoAPublicacao` falha, e só quando roda depois
+das 16:30 (a reotimização de "hoje" não acha mais jornada da equipe 07:30–16:30). Já existia antes; corrigir com
+relógio fixo no teste.
+
+**E2E (30/11):** ambiente recriado. Banco = cópia nova do volume de desenvolvimento (`aurora-e2e-pg-2026-11-30`,
+estava na V28) migrada em ordem até a V41 pelo back de integração (`fotos-nas-fases` + `titular-completo`); a cópia
+antiga (`aurora-servicos-e2e_postgres-dados`, V39 sem V29/V30) ficou guardada, pode ser apagada. Suíte completa: 67
+passaram; `contatos.spec` e `execucao.spec` falharam só na primeira rodada num banco novo porque dependem de
+`logradouros.spec`/`campanhas.spec`, que rodam depois em ordem alfabética (passam na segunda rodada). Corrigir com um
+projeto de preparação no Playwright.
+
+**Parado a pedido (30/11, 19:45):** containers, API e `ng serve` desligados; volumes mantidos.
+- Back `fix/testes-dependentes-da-hora` (da `main`, d53cbb0): relógio às 10:00 no `RoteirizacaoApiTest`; `verify`
+  completo verde (433 testes, 0 falhas).
+- Front `fix/e2e-preparacao` (em cima de `feature/atendimento-ao-titular`): projeto "preparacao" no Playwright.
+  Rodada num banco limpo interrompida com 50 aprovados; **ver** `assistente.spec` e `operacao-do-dia.spec`, que
+  falharam nessa rodada (ainda não se sabe se pelo banco novo, pela hora ou por defeito).
+
+**Para subir o E2E de novo:** `cd ~/Iapp/aurora-servicos/infra && docker compose -p aurora-servicos-e2e -f compose.yaml
+-f <override com postgres-dados externo = aurora-e2e-pg-2026-11-30> --env-file ~/Iapp/aurora/infra/.env up -d`; API de
+um checkout com as duas branches do back mescladas (`set -a && . ~/Iapp/aurora/infra/.env && set +a && ./mvnw -o -q
+spring-boot:run`); front `cd ~/Iapp/aurora-frontend-servicos && npx ng serve`.
+
+### Onde paramos (24/11/2026, revisão de UI/UX do front) — superado pelo de 30/11
 **Estado:** revisão de usabilidade feita, com commit (branch `feature/catalogo-de-servicos` do front e do back): letra
 mínima de 12 px, menu com ícones e grupos que recolhem, busca geral (Ctrl+K), "Mais filtros", OS em aberto por padrão,
 diálogos que perguntam antes de descartar, "Tentar de novo", telas em 390 px; página inicial de quem programa
