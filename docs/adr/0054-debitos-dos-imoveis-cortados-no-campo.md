@@ -4,7 +4,8 @@
 cliente quer pagar, o agente imprime na hora, numa impressora térmica, o débito com as faturas em aberto, o valor, o
 QR Code Pix e o código de barras. Os débitos vêm da concessionária; a chave Pix recebedora da empresa é cadastrada na
 Aurora. Decisões do usuário: o Pix e o código de barras **vêm prontos no arquivo**; o comprovante **leva o nome do
-titular**; impressora **Bluetooth ESC/POS de 58 mm**; o botão aparece **na OS de imóvel com débito**.
+titular**; impressora **térmica Bluetooth** (as mais usadas pelas concessionárias: Zebra ZQ520/ZQ521 em ZPL e
+Bixolon em ESC/POS, papel de 2" ou 3"; o app escolhe a linguagem pelo nome do aparelho e o agente confirma); o botão aparece **na OS de imóvel com débito**.
 
 **Decisão.**
 - **Recebedor Pix** (`recebedor_pix`, V42): por unidade (em geral a concessão), com tipo e chave, nome e cidade do
@@ -41,8 +42,11 @@ titular**; impressora **Bluetooth ESC/POS de 58 mm**; o botão aparece **na OS d
 - A Aurora não confirma pagamento: a baixa é no sistema da concessionária e aparece na próxima importação. O
   comprovante diz "não vale como quitação".
 - Pix dinâmico só é aceito com o domínio do PSP cadastrado; o vencimento dele é do PSP.
-- O código de barras em 58 mm fica no limite da largura: a leitura pelo app do banco precisa ser conferida numa
-  impressora real antes da produção.
+- 44 dígitos ITF não cabem na largura de 2" com barras legíveis: o código sai girado 90°, ao longo da bobina, com
+  módulo de 0,25 mm (ZPL `^B2R`; ESC/POS como imagem). A leitura pelos apps dos bancos precisa ser conferida numa
+  ZQ520/ZQ521 e numa Bixolon reais antes da produção.
+- O app fala com a impressora pelo perfil serial Bluetooth (SPP) em código nativo, sem plugin; a impressão em si não
+  precisa de sinal, e o registro dela vai numa fila até o servidor receber.
 - Pendente com o cliente: aprovação da seção 3 do RIPD (nome do titular e débitos) pelo DPO; formato final do arquivo.
 - Testes: unidade (código de barras, linha digitável, BR Code, CRC) e API (importação com recusas, chave divergente,
   substituição, pacote com e sem permissão, impressão idempotente, auditoria sem o nome).

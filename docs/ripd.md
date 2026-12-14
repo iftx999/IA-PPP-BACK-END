@@ -179,4 +179,4 @@ Consentimento **não** é a base recomendada: na relação de trabalho ele não 
 |---|---|---|---|
 | 1 | Aprovar a exceção à RN-09 (nome do titular) e a base legal | Controlador (DPO) | Antes de importar débitos em produção |
 | 2 | Definir o formato final do arquivo de débitos e a frequência da importação | Controlador | Idem |
-| 3 | Conferir a leitura do QR Code e do código de barras impressos em 58 mm pelos apps dos bancos | Desenvolvimento / operação | Antes da produção |
+| 3 | Conferir a leitura do QR Code e do código de barras impressos (Zebra ZQ520/ZQ521 e Bixolon) pelos apps dos bancos | Desenvolvimento / operação | Antes da produção |
