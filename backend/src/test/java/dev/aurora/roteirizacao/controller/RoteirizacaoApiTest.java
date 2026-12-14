@@ -1,8 +1,10 @@
 package dev.aurora.roteirizacao.controller;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.StringJoiner;
@@ -19,8 +21,11 @@ import tools.jackson.databind.json.JsonMapper;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -41,10 +46,28 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
+@Import({ TestcontainersConfiguration.class, RoteirizacaoApiTest.RelogioEmHorarioDeJornada.class })
 class RoteirizacaoApiTest {
 
 	private static final ZoneId FUSO = ZoneId.of("America/Sao_Paulo");
+
+	/**
+	 * A reotimização parte de "agora" (J7): rodando depois do fim da jornada das equipes
+	 * (16:30), não sobrava tempo e a rota saía vazia. O relógio da aplicação começa hoje
+	 * às 10:00 e anda normalmente; a data continua a de {@code LocalDate.now(FUSO)}.
+	 */
+	@TestConfiguration(proxyBeanMethods = false)
+	static class RelogioEmHorarioDeJornada {
+
+		@Bean
+		@Primary
+		Clock relogioEmHorarioDeJornada() {
+			var sistema = Clock.system(FUSO);
+			var dezHoras = LocalDate.now(sistema).atTime(LocalTime.of(10, 0)).atZone(FUSO).toInstant();
+			return Clock.offset(sistema, Duration.between(sistema.instant(), dezHoras));
+		}
+
+	}
 
 	private static Tenant t;
 
